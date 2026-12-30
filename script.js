@@ -1,19 +1,14 @@
-document.documentElement.classList.add('js');
-const pages = [...document.querySelectorAll('.page')];
+// Highlight the tab for the section in view
 const links = [...document.querySelectorAll('nav a')];
-let current = 'overview';
-
-function route() {
-  const id = location.hash.slice(1) || 'overview';
-  const isPage = pages.some(p => p.id === id);
-  if (isPage) current = id;
-  pages.forEach(p => p.classList.toggle('show', p.id === current));
-  links.forEach(a => a.classList.toggle('on', a.hash === '#' + id));
-  if (isPage) scrollTo({ top: 0, behavior: 'instant' });
-  else document.getElementById(id)?.scrollIntoView();
+function spy() {
+  const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+  let now = links[0];
+  links.forEach(a => { if (document.querySelector(a.hash).getBoundingClientRect().top < innerHeight * 0.4) now = a; });
+  if (atEnd) now = links[links.length - 1];
+  links.forEach(a => a.classList.toggle('on', a === now));
 }
-addEventListener('hashchange', route);
-route();
+addEventListener('scroll', spy, { passive: true });
+spy();
 
 // Carousels: touch swipes natively; add mouse drag and arrow buttons
 document.querySelectorAll('.carousel').forEach(box => {
